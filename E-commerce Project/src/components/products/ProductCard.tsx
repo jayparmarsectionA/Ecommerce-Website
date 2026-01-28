@@ -27,7 +27,7 @@ const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
   
   return (
     <div className="group">
-      <Link to={`/products/${product._id}`} className="block">
+      <Link to={`/products/${product.id}`} className="block">
         <div className="relative overflow-hidden">
           {/* Product Image */}
           <div className="aspect-[3/4] bg-gray-100 overflow-hidden">

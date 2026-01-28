@@ -1,39 +1,56 @@
 import express from 'express';
 import Cart from '../models/Cart';
-import { authenticateToken } from './middleware';
+import { verifyToken } from './middleware';
 
 const router = express.Router();
 
 // GET user cart
-router.get('/', authenticateToken, async (req: any, res) => {
+router.get('/', verifyToken, async (req, res) => {
+  const userId = (req as any).user?.id;
+  console.log('[CART GET] userId from token:', userId); 
+
   try {
-    const userId = req.user.id;
-    const cart = await Cart.findOne({ userId });
-    res.json(cart ? cart.items : []);
+    const cart = await Cart.findOne({ userId })
+      .populate('items.productId'); // pull full product details
+
+    console.log('[CART GET] Cart found:', cart); 
+
+    if (!cart) {
+      return res.json({ items: [] });
+    }
+
+    res.json(cart);
   } catch (err) {
-    res.status(500).json({ message: 'Failed to load cart.' });
+    console.error('[CART GET] Error:', err);
+    res.status(500).json({ message: 'Error fetching cart' });
   }
 });
 
-// POST/PUT cart
-router.post('/', authenticateToken, async (req: any, res) => {
-  try {
-    const userId = req.user.id;
-    const items = req.body.items;
-    const existing = await Cart.findOne({ userId });
 
-    if (existing) {
-      existing.items = items;
-      await existing.save();
+// POST/Update user cart
+router.post('/', verifyToken, async (req, res) => {
+  const userId = (req as any).user?.id;
+  console.log('[CART POST] userId from token:', userId); 
+  console.log('[CART POST] Incoming items:', req.body.items);
+
+  try {
+    let cart = await Cart.findOne({ userId });
+
+    if (!cart) {
+      console.log('[CART POST] No cart found, creating new.');
+      cart = new Cart({ userId, items: req.body.items });
     } else {
-      await Cart.create({ userId, items });
+      console.log('[CART POST] Updating existing cart.');
+      cart.items = req.body.items;
     }
 
-    res.json({ message: 'Cart saved' });
+    await cart.save();
+    console.log('[CART POST] Cart saved:', cart);
+    res.json(cart);
   } catch (err) {
-    res.status(500).json({ message: 'Failed to save cart.' });
+    console.error('[CART POST] Error:', err);
+    res.status(500).json({ message: 'Error saving cart' });
   }
 });
 
 export default router;
-

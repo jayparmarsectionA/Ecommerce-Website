@@ -1,12 +1,8 @@
+// src/models/Cart.ts
 import mongoose from 'mongoose';
 
 const cartItemSchema = new mongoose.Schema({
-  product: {
-    id: String,
-    name: String,
-    price: Number,
-    image: String,
-  },
+  productId: String, 
   quantity: Number,
   size: String,
   color: String,

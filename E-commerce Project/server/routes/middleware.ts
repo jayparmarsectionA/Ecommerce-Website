@@ -1,26 +1,26 @@
-import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { Request, Response, NextFunction } from 'express';
 
-const JWT_SECRET = process.env.JWT_SECRET!;
-
-interface AuthPayload {
+interface JwtPayload {
   id: string;
   email: string;
 }
 
-export function authenticateToken(req: Request & { user?: AuthPayload }, res: Response, next: NextFunction) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
+export const verifyToken = (req: Request, res: Response, next: NextFunction) => {
+  const token = req.header('Authorization')?.replace('Bearer ', '');
 
-  if (!token) return res.status(401).json({ error: 'Access denied' });
+  if (!token) {
+    console.log('[AUTH] No token provided');
+    return res.status(401).json({ message: 'No token provided' });
+  }
 
-  jwt.verify(token, JWT_SECRET, (err, user) => {
-    if (err || typeof user !== 'object' || !('id' in user)) {
-      return res.status(403).json({ error: 'Invalid token' });
-    }
-
-    req.user = user as AuthPayload;
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET as string) as JwtPayload;
+    console.log('[AUTH] Decoded token:', decoded); 
+    (req as any).user = decoded; 
     next();
-  });
-}
-
+  } catch (err) {
+    console.error('[AUTH] Token verification failed:', err);
+    return res.status(401).json({ message: 'Invalid token' });
+  }
+};

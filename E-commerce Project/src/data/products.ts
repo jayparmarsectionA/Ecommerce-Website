@@ -2,7 +2,7 @@ import { Product } from '../types';
 
 export const products: Product[] = [
   {
-    _id: '1',
+    id: '1',  // changed from _id
     name: 'Slim Fit Shirt',
     price: 139,
     images: [
@@ -19,7 +19,7 @@ export const products: Product[] = [
     featured: true,
   },
   {
-    _id: '2',
+    id: '2',
     name: 'Linen Blazer',
     price: 249,
     images: [
@@ -36,7 +36,7 @@ export const products: Product[] = [
     popular: true,
   },
   {
-    _id: '3',
+    id: '3',
     name: 'Cotton Chinos',
     price: 129,
     images: [
@@ -53,7 +53,7 @@ export const products: Product[] = [
     featured: true,
   },
   {
-    _id: '4',
+    id: '4',
     name: 'Merino Wool Sweater',
     price: 159,
     images: [
@@ -70,7 +70,7 @@ export const products: Product[] = [
     popular: true,
   },
   {
-    _id: '5',
+    id: '5',
     name: 'Summer Linen Pants',
     price: 119,
     images: [
@@ -87,7 +87,7 @@ export const products: Product[] = [
     new: true,
   },
   {
-    _id: '6',
+    id: '6',
     name: 'Performance Polo',
     price: 89,
     images: [
@@ -104,7 +104,7 @@ export const products: Product[] = [
     popular: true,
   },
   {
-    _id: '7',
+    id: '7',
     name: 'Silk Blouse',
     price: 169,
     images: [
@@ -121,7 +121,7 @@ export const products: Product[] = [
     featured: true,
   },
   {
-    _id: '8',
+    id: '8',
     name: 'Tailored Pencil Skirt',
     price: 129,
     images: [
@@ -138,7 +138,7 @@ export const products: Product[] = [
     popular: true,
   },
   {
-    _id: '9',
+    id: '9',
     name: 'Summer Sundress',
     price: 149,
     images: [
@@ -155,7 +155,7 @@ export const products: Product[] = [
     new: true,
   },
   {
-    _id: '10',
+    id: '10',
     name: 'Cashmere Cardigan',
     price: 219,
     images: [
@@ -172,7 +172,7 @@ export const products: Product[] = [
     featured: true,
   },
   {
-    _id: '11',
+    id: '11',
     name: 'Kids Cotton T-Shirt',
     price: 29,
     images: [
@@ -188,7 +188,7 @@ export const products: Product[] = [
     season: 'all-season',
   },
   {
-    _id: '12',
+    id: '12',
     name: 'Kids Denim Jeans',
     price: 49,
     images: [
@@ -218,13 +218,13 @@ export const getNewArrivals = (): Product[] => {
 };
 
 export const getProductById = (id: string): Product | undefined => {
-  return products.find(product => product._id === id);
+  return products.find(product => product.id === id);
 };
 
 export const getRelatedProducts = (currentProduct: Product, limit = 4): Product[] => {
   return products
     .filter(product => 
-      product._id !== currentProduct._id && 
+      product.id !== currentProduct.id && 
       (product.category === currentProduct.category || 
        product.demographic === currentProduct.demographic)
     )

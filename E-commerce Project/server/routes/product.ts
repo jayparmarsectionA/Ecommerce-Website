@@ -1,12 +1,11 @@
 import express from 'express';
-import Product from '../models/Product';
+import { products } from '../../src/data/Products';
 
 const router = express.Router();
 
 // READ ALL
 router.get('/', async (_req, res) => {
   try {
-    const products = await Product.find();
     res.json(products);
   } catch (err) {
     res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
@@ -16,7 +15,7 @@ router.get('/', async (_req, res) => {
 // READ ONE
 router.get('/:id', async (req, res) => {
   try {
-    const product = await Product.findById(req.params.id);
+    const product = products.find((p) => p.id === req.params.id); // use id, not _id
     if (!product) return res.status(404).json({ error: 'Not found' });
     res.json(product);
   } catch (err) {

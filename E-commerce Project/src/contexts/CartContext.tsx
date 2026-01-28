@@ -16,7 +16,7 @@ interface CartContextType {
   clearCart: () => void;
   totalItems: number;
   totalPrice: number;
-  setCartItems: (items: CartItem[]) => void; // <-- Added here
+  setCartItems: (items: CartItem[]) => void; 
 }
 
 export const CartContext = createContext<CartContextType>({
@@ -27,14 +27,14 @@ export const CartContext = createContext<CartContextType>({
   clearCart: () => {},
   totalItems: 0,
   totalPrice: 0,
-  setCartItems: () => {}, // <-- default no-op
+  setCartItems: () => {}, 
 });
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<CartItem[]>([]);
 
   useEffect(() => {
-    // Load cart from localStorage on mount (optional)
+    // Load cart from localStorage on mount
     const savedCart = localStorage.getItem('cart');
     if (savedCart) {
       setItems(JSON.parse(savedCart));
@@ -42,23 +42,32 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
-    // Save cart to localStorage on change (optional)
+    // Save cart to localStorage on change
     localStorage.setItem('cart', JSON.stringify(items));
   }, [items]);
 
   const addToCart = (product: Product, quantity: number, size: string, color: string) => {
-    setItems(prevItems => {
-      const existingIndex = prevItems.findIndex(
-        item => item.product.id === product.id && item.size === size && item.color === color
-      );
-      if (existingIndex > -1) {
-        const updated = [...prevItems];
-        updated[existingIndex].quantity += quantity;
-        return updated;
-      }
-      return [...prevItems, { product, quantity, size, color }];
-    });
-  };
+  setItems(prevItems => {
+    const productId = product.id; // unify ID handling
+    const existingIndex = prevItems.findIndex(
+      item => item.product.id === productId 
+              && item.size === size 
+              && item.color === color
+    );
+
+    if (existingIndex > -1) {
+      const updated = [...prevItems];
+      updated[existingIndex] = {
+        ...updated[existingIndex],
+        quantity: updated[existingIndex].quantity + quantity
+      };
+      return updated;
+    }
+
+  
+    return [...prevItems, { product: { ...product }, quantity, size, color }];
+  });
+};
 
   const removeFromCart = (productId: string) => {
     setItems(prevItems => prevItems.filter(item => item.product.id !== productId));
@@ -79,7 +88,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const totalItems = items.reduce((sum, item) => sum + item.quantity, 0);
   const totalPrice = items.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
 
-  // This method will be called to overwrite cart items (e.g. from backend)
   const setCartItems = (items: CartItem[]) => {
     setItems(items);
   };
@@ -94,7 +102,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         clearCart,
         totalItems,
         totalPrice,
-        setCartItems, // <-- expose here
+        setCartItems,
       }}
     >
       {children}
